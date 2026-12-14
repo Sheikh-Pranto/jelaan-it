@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Software &amp; IT Solutions</title>
+  <title>Jelaan IT | Software &amp; IT Solutions</title>
   <meta name="description" content="Jelaan IT builds secure, modern software and IT solutions.">
+  <!-- Content Security Policy: update connect-src with your real API domain in production. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000 http://localhost:8000; base-uri 'self'; form-action 'none'">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,8 +15,9 @@
       <a href="#home" class="brand">
         <!-- Replace assets/logo.png with your real logo file -->
         <img src="assets/logo.png" alt="Jelaan IT logo" class="brand-logo">
-        <span></span>
+        <span>Jelaan IT</span>
       </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
       <nav class="nav" id="nav">
         <a href="#services">Services</a>
         <a href="#contact">Contact</a>
@@ -31,7 +34,34 @@
       </div>
     </section>
 
+    <section id="services" class="section">
+      <div class="container">
+        <h2>Our Services</h2>
+        <div id="serviceGrid" class="grid" aria-live="polite">Loading services...</div>
+      </div>
+    </section>
 
+    <section id="contact" class="section section-alt">
+      <div class="container contact-layout">
+        <div>
+          <h2>Contact Us</h2>
+          <ul id="contactInfo" class="contact-list"><li>Loading...</li></ul>
+        </div>
+        <form id="inquiryForm" class="form" novalidate>
+          <label>Full name <input type="text" name="full_name" maxlength="120" required></label>
+          <label>Email <input type="email" name="email" required></label>
+          <label>Phone <input type="tel" name="phone" maxlength="20" required></label>
+          <label>Service
+            <select name="service" id="serviceSelect"><option value="">Select a service (optional)</option></select>
+          </label>
+          <label>Message <textarea name="message" rows="5" maxlength="2000" required></textarea></label>
+          <!-- Honeypot field: must stay empty. Hidden from real users. -->
+          <div class="hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+          <button type="submit" class="btn" id="submitBtn">Send message</button>
+          <p id="formStatus" role="status"></p>
+        </form>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -39,6 +69,7 @@
   </footer>
 
   <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
