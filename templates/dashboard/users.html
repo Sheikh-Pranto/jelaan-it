@@ -1,0 +1,15 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Team{% endblock %}
+{% block page_title %}Team &amp; roles{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="toolbar"><span class="grow muted">Administrator: full access · Manager: content and exports · Support: inquiries only.</span><a class="btn primary" href="{% url 'dashboard:user_create' %}">+ Add team member</a></div>
+  <div class="table-wrap"><table>
+    <tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th></th></tr>
+    {% for u, role in rows %}<tr><td><strong>{{ u.get_username }}</strong><div class="muted">{{ u.get_full_name }}</div></td><td>{{ u.email|default:"-" }}</td>
+      <td><span class="badge b-{{ role }}">{{ role|title }}</span></td>
+      <td>{% if u.is_active %}<span class="badge b-on">Active</span>{% else %}<span class="badge b-off">Disabled</span>{% endif %}</td>
+      <td class="muted">{{ u.last_login|date:"d M Y, H:i"|default:"Never" }}</td><td><a class="btn sm" href="{% url 'dashboard:user_edit' u.pk %}">Edit</a></td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

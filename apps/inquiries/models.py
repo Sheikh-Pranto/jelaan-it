@@ -14,6 +14,10 @@ class Inquiry(models.Model):
         RESOLVED = "resolved", "Resolved"
         SPAM = "spam", "Spam"
 
+    class Source(models.TextChoices):
+        CONTACT_FORM = "contact_form", "Contact form"
+        SERVICE_REQUEST = "service_request", "Service request"
+
     full_name = models.CharField(max_length=120)
     email = models.EmailField()
     phone = models.CharField(max_length=20, validators=[phone_validator])
@@ -23,6 +27,7 @@ class Inquiry(models.Model):
     message = models.TextField(
         validators=[MinLengthValidator(10), MaxLengthValidator(2000)]
     )
+    source = models.CharField(max_length=20, choices=Source.choices, default=Source.CONTACT_FORM)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW)
     internal_notes = models.TextField(blank=True, help_text="Visible to staff only.")
     ip_address = models.GenericIPAddressField(null=True, blank=True)

@@ -1,0 +1,11 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Confirm delete{% endblock %}
+{% block page_title %}Confirm delete{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <p>Are you sure you want to permanently delete the {{ label }}? This cannot be undone.</p>
+  <form method="post">{% csrf_token %}
+    <div class="actions"><button class="btn danger">Yes, delete</button><a class="btn" href="{{ cancel_url }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <form method="post" novalidate>{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+        {% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}{{ field.errors }}</div>
+    {% endfor %}
+    <div class="actions"><button class="btn primary">{{ submit_label|default:"Save" }}</button><a class="btn" href="{{ back_url }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

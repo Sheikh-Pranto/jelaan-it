@@ -1,0 +1,54 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block page_title %}Website analytics{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <span class="grow muted">Visitors are counted without cookies or stored IP addresses. Bots and staff visits are ignored.</span>
+  <div class="range">{% for d in range_options %}<a class="btn sm {% if d == days %}primary{% endif %}" href="?days={{ d }}">{{ d }} days</a>{% endfor %}</div>
+</div>
+
+<div class="kpis">
+  <div class="card kpi"><small><span class="live-dot"></span> Live visitors</small><strong id="liveCount" data-url="{% url 'dashboard:live' %}">{{ live }}</strong>
+    <span>{% for p in live_pages %}{{ p.path }} ({{ p.n }}){% if not forloop.last %}, {% endif %}{% empty %}Nobody online right now{% endfor %}</span></div>
+  <div class="card kpi"><small>Visitors today</small><strong>{{ visitors_today }}</strong><span>Unique visitors</span></div>
+  <div class="card kpi"><small>Visitors ({{ days }} days)</small><strong>{{ total_visitors }}</strong><span>Sum of daily unique visitors</span></div>
+  <div class="card kpi"><small>Page views</small><strong>{{ total_views }}</strong><span>{{ avg_pages }} pages per visitor</span></div>
+  <div class="card kpi"><small>Service details opened</small><strong>{{ service_views }}</strong><span>{{ service_requests }} “Get service” clicks</span></div>
+  <div class="card kpi"><small>Mobile traffic</small><strong>{{ mobile_share }}%</strong><span>Of all page views</span></div>
+</div>
+
+<div class="card mb"><h3>Visitors per day</h3>
+  <svg class="chart" viewBox="0 0 600 170" role="img" aria-label="Unique visitors per day">
+    {% for b in visitors_chart %}<rect class="bar" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="2"><title>{{ b.label }}: {{ b.count }} visitors</title></rect>{% endfor %}
+    <text x="2" y="162">{{ start_label }}</text><text x="598" y="162" text-anchor="end">{{ end_label }}</text>
+  </svg>
+</div>
+
+<div class="card mb"><h3>Service interest</h3>
+  <p class="muted">Which services visitors open, how many click “Get this service”, and how many turn into inquiries.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Service</th><th>Details opened</th><th>Get-service clicks</th><th>Inquiries</th><th>Conversion</th><th>Status</th></tr>
+    {% for r in service_rows %}<tr><td><strong>{{ r.service.title }}</strong></td><td>{{ r.views }}</td><td>{{ r.requests }}</td><td>{{ r.leads }}</td>
+      <td>{% if r.rate is None %}<span class="muted">-</span>{% else %}{{ r.rate }}%{% endif %}</td>
+      <td>{% if r.service.is_active %}<span class="badge b-on">Active</span>{% else %}<span class="badge b-off">Hidden</span>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="6" class="muted">No services yet.</td></tr>{% endfor %}
+  </table></div>
+</div>
+
+<div class="cols2">
+  <div class="card"><h3>Which buttons are clicked</h3>
+    {% for r in clicks %}<div class="rowbar"><div><span>{{ r.name }}</span><strong>{{ r.n }}</strong></div><progress max="100" value="{{ r.pct }}"></progress></div>{% empty %}<p class="muted">No clicks recorded yet.</p>{% endfor %}
+  </div>
+  <div class="card"><h3>Top pages</h3>
+    {% for r in top_pages %}<div class="rowbar"><div><span>{{ r.name }}</span><strong>{{ r.n }}</strong></div><progress max="100" value="{{ r.pct }}"></progress></div>{% empty %}<p class="muted">No page views yet.</p>{% endfor %}
+  </div>
+  <div class="card"><h3>Traffic sources</h3>
+    {% for r in sources %}<div class="rowbar"><div><span>{{ r.name }}</span><strong>{{ r.n }}</strong></div><progress max="100" value="{{ r.pct }}"></progress></div>{% empty %}<p class="muted">No data yet.</p>{% endfor %}
+  </div>
+  <div class="card"><h3>Devices</h3>
+    {% for r in devices %}<div class="rowbar"><div><span>{{ r.name|title }}</span><strong>{{ r.n }}</strong></div><progress max="100" value="{{ r.pct }}"></progress></div>{% empty %}<p class="muted">No data yet.</p>{% endfor %}
+    <h3 class="gap-top">Browsers</h3>
+    {% for r in browsers %}<div class="rowbar"><div><span>{{ r.name }}</span><strong>{{ r.n }}</strong></div><progress max="100" value="{{ r.pct }}"></progress></div>{% empty %}<p class="muted">No data yet.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

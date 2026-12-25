@@ -1,6 +1,6 @@
 -- Run once as the "postgres" superuser (for example from DBeaver).
 -- Replace the password before running. Use a long random value.
-CREATE ROLE jelaan_app WITH LOGIN PASSWORD 'JebaPranto'
+CREATE ROLE jelaan_app WITH LOGIN PASSWORD 'CHANGE_ME_STRONG_PASSWORD'
     NOSUPERUSER NOCREATEROLE;
 -- Needed only on a development machine so Django can create a test database:
 -- ALTER ROLE jelaan_app CREATEDB;

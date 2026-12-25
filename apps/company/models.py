@@ -1,3 +1,5 @@
+import re
+
 from django.core.validators import RegexValidator
 from django.db import models
 
@@ -30,6 +32,22 @@ class CompanyInfo(models.Model):
         # Enforce a single row so the API always returns one consistent record.
         self.pk = 1
         super().save(*args, **kwargs)
+
+    @staticmethod
+    def _tel(number):
+        return "tel:" + re.sub(r"[^\d+]", "", number)
+
+    @property
+    def phone_href(self):
+        return self._tel(self.phone)
+
+    @property
+    def care_href(self):
+        return self._tel(self.customer_care_number)
+
+    @property
+    def whatsapp_href(self):
+        return "https://wa.me/" + re.sub(r"\D", "", self.whatsapp_number)
 
     def __str__(self):
         return self.company_name

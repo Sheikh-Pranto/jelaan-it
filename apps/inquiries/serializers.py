@@ -19,7 +19,7 @@ class InquiryCreateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Inquiry
-        fields = ("full_name", "email", "phone", "service", "message", "website")
+        fields = ("full_name", "email", "phone", "service", "message", "source", "website")
 
     @staticmethod
     def _clean_text(value):

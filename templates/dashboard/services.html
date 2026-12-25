@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Services{% endblock %}
+{% block page_title %}Services{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="toolbar"><span class="grow muted">Services shown on the public website. Views and requests are for the last 30 days.</span><a class="btn primary" href="{% url 'dashboard:service_create' %}">+ Add service</a></div>
+  <div class="table-wrap"><table>
+    <tr><th>Service</th><th>Views</th><th>Get-service clicks</th><th>Inquiries</th><th>Status</th><th></th></tr>
+    {% for s in services %}
+    <tr>
+      <td><div class="svc"><span class="svc-icon">{{ s.icon|default:"💻" }}</span><div><strong>{{ s.title }}</strong>{% if s.is_featured %} <span class="badge b-manager">Popular</span>{% endif %}<div class="muted">{{ s.short_description|truncatechars:70 }}</div></div></div></td>
+      <td>{{ s.views }}</td><td>{{ s.requests }}</td><td>{{ s.n }}</td>
+      <td>{% if s.is_active %}<span class="badge b-on">Active</span>{% else %}<span class="badge b-off">Hidden</span>{% endif %}</td>
+      <td class="nowrap">
+        <a class="btn sm" href="{% url 'dashboard:service_edit' s.pk %}">Edit</a>
+        <form method="post" action="{% url 'dashboard:service_toggle' s.pk %}" class="inline">{% csrf_token %}<button class="btn sm">{% if s.is_active %}Hide{% else %}Publish{% endif %}</button></form>
+        <a class="btn sm" href="{% url 'dashboard:service_delete' s.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% empty %}<tr><td colspan="6" class="muted">No services yet. Click “Add service” to create the first one.</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

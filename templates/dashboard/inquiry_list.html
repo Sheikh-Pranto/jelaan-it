@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Inquiries{% endblock %}
+{% block page_title %}Customer inquiries{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="get" class="toolbar">
+    <input type="search" name="q" value="{{ filters.q }}" placeholder="Search name, email, phone, message" class="grow">
+    <select name="status"><option value="">All statuses</option>{% for key, label in statuses %}<option value="{{ key }}" {% if filters.status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select name="source"><option value="">All sources</option>{% for key, label in sources %}<option value="{{ key }}" {% if filters.source == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select name="service"><option value="">All services</option>{% for s in services %}<option value="{{ s.id }}" {% if filters.service == s.id|stringformat:"s" %}selected{% endif %}>{{ s.title }}</option>{% endfor %}</select>
+    <button class="btn primary">Filter</button><a class="btn" href="{% url 'dashboard:inquiries' %}">Reset</a>
+    {% if role_level >= 2 %}<a class="btn" href="?{{ querystring }}{% if querystring %}&{% endif %}export=csv">⬇ Export CSV</a>{% endif %}
+  </form>
+  <form method="post">{% csrf_token %}
+    <div class="toolbar">
+      <select name="action"><option value="">Bulk action…</option><option value="in_progress">Mark in progress</option><option value="resolved">Mark resolved</option><option value="spam">Mark as spam</option><option value="new">Mark as new</option></select>
+      <button class="btn">Apply to selected</button><span class="muted">{{ page.paginator.count }} result{{ page.paginator.count|pluralize }}</span>
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th><input type="checkbox" id="selectAll" aria-label="Select all"></th><th>Customer</th><th>Contact</th><th>Service</th><th>Source</th><th>Status</th><th>Received</th><th></th></tr>
+      {% for i in page %}
+      <tr><td><input type="checkbox" name="ids" value="{{ i.pk }}"></td>
+        <td><strong>{{ i.full_name }}</strong><div class="muted">{{ i.message|truncatechars:60 }}</div></td>
+        <td>{{ i.email }}<div class="muted">{{ i.phone }}</div></td>
+        <td class="muted">{{ i.service|default:"General" }}</td>
+        <td><span class="badge b-{{ i.source }}">{{ i.get_source_display }}</span></td>
+        <td><span class="badge b-{{ i.status }}">{{ i.get_status_display }}</span></td>
+        <td class="muted">{{ i.created_at|date:"d M Y, H:i" }}</td>
+        <td><a class="btn sm" href="{% url 'dashboard:inquiry_detail' i.pk %}">Open</a></td></tr>
+      {% empty %}<tr><td colspan="8" class="muted">No inquiries found.</td></tr>{% endfor %}
+    </table></div>
+  </form>
+  <div class="pager">
+    {% if page.has_previous %}<a class="btn sm" href="?{{ querystring }}{% if querystring %}&{% endif %}page={{ page.previous_page_number }}">← Prev</a>{% endif %}
+    <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn sm" href="?{{ querystring }}{% if querystring %}&{% endif %}page={{ page.next_page_number }}">Next →</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

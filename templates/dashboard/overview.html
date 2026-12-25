@@ -1,0 +1,40 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Overview{% endblock %}
+{% block page_title %}Overview{% endblock %}
+{% block content %}
+<div class="kpis">
+  <div class="card kpi"><small><span class="live-dot"></span> Live visitors</small><strong id="liveCount" data-url="{% url 'dashboard:live' %}">{{ live }}</strong><span>On the website right now</span></div>
+  <div class="card kpi"><small>Visitors today</small><strong>{{ visitors_today }}</strong><span>{% if role_level >= 2 %}<a href="{% url 'dashboard:analytics' %}">Open analytics →</a>{% else %}Unique visitors{% endif %}</span></div>
+  <div class="card kpi"><small>Total inquiries</small><strong>{{ total }}</strong><span>{{ today_count }} today</span></div>
+  <div class="card kpi"><small>Awaiting response</small><strong>{{ new }}</strong><span>New inquiries</span></div>
+  <div class="card kpi"><small>Last 30 days</small><strong>{{ last30 }}</strong>
+    <span>{% if change is None %}No previous data{% elif change >= 0 %}<b class="up">▲ {{ change }}%</b> vs previous 30 days{% else %}<b class="down">▼ {{ change }}%</b> vs previous 30 days{% endif %}</span></div>
+  <div class="card kpi"><small>Resolution rate</small><strong>{{ resolved_rate }}%</strong><span>{{ service_count }} active services</span></div>
+</div>
+
+<div class="cols">
+  <div class="card"><h3>Inquiries, last 30 days</h3>
+    <svg class="chart" viewBox="0 0 600 170" role="img" aria-label="Inquiries per day for the last 30 days">
+      {% for b in bars %}<rect class="bar" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="3"><title>{{ b.label }}: {{ b.count }}</title></rect>{% endfor %}
+      <text x="2" y="162">{{ start_label }}</text><text x="598" y="162" text-anchor="end">{{ end_label }}</text>
+    </svg>
+  </div>
+  <div class="card"><h3>By status</h3>
+    {% for row in status_rows %}<div class="rowbar"><div><span>{{ row.label }}</span><strong>{{ row.count }}</strong></div><progress max="100" value="{{ row.pct }}"></progress></div>{% endfor %}
+  </div>
+</div>
+
+<div class="cols">
+  <div class="card"><h3>Recent inquiries</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Name</th><th>Service</th><th>Status</th><th>Received</th></tr>
+      {% for i in recent %}<tr><td><a href="{% url 'dashboard:inquiry_detail' i.pk %}">{{ i.full_name }}</a></td><td class="muted">{{ i.service|default:"General" }}</td><td><span class="badge b-{{ i.status }}">{{ i.get_status_display }}</span></td><td class="muted">{{ i.created_at|timesince }} ago</td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">No inquiries yet.</td></tr>{% endfor %}
+    </table></div>
+  </div>
+  <div class="card"><h3>Top requested services</h3>
+    {% for s in top_services %}<div class="rowbar"><div><span>{{ s.title }}</span><strong>{{ s.n }}</strong></div><progress max="{{ top_max }}" value="{{ s.n }}"></progress></div>
+    {% empty %}<p class="muted">No data yet.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

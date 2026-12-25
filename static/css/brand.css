@@ -1,0 +1,12 @@
+/* Brand palette shared by the website and the dashboard (sampled from the Jelaan IT logo). */
+:root {
+  --brand-cyan: #00e8fb;        /* logo "IT" - used for highlights on dark surfaces */
+  --brand-primary: #0891b2;     /* deeper cyan for buttons, links and charts on light surfaces */
+  --brand-secondary: #050b16;   /* near-black used for headers, hero and sidebar */
+  --brand-accent: #fa2210;      /* logo red dot - call-to-action color */
+  --brand-gradient: linear-gradient(135deg, #0891b2, #2563eb);
+  --ink: #16212e;
+  --muted: #64748b;
+  --line: #e4e9f2;
+  --surface: #f4f8fb;
+}

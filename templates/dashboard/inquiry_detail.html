@@ -1,0 +1,26 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Inquiry #{{ inquiry.pk }}{% endblock %}
+{% block page_title %}Inquiry #{{ inquiry.pk }}{% endblock %}
+{% block content %}
+<div class="detail">
+  <div class="card">
+    <h3>{{ inquiry.full_name }} <span class="badge b-{{ inquiry.status }}">{{ inquiry.get_status_display }}</span></h3>
+    <dl>
+      <dt>Email</dt><dd><a href="mailto:{{ inquiry.email }}">{{ inquiry.email }}</a></dd>
+      <dt>Phone</dt><dd>{{ inquiry.phone }}</dd>
+      <dt>Service</dt><dd>{{ inquiry.service|default:"General inquiry" }}</dd>
+      <dt>Source</dt><dd><span class="badge b-{{ inquiry.source }}">{{ inquiry.get_source_display }}</span></dd>
+      <dt>Message</dt><dd class="msg">{{ inquiry.message|linebreaksbr }}</dd>
+      <dt>Received</dt><dd>{{ inquiry.created_at|date:"d M Y, H:i" }}</dd>
+      <dt>Source (IP / browser)</dt><dd class="muted">{{ inquiry.ip_address|default:"-" }} · {{ inquiry.user_agent|default:"-"|truncatechars:80 }}</dd>
+    </dl>
+  </div>
+  <div class="card"><h3>Handle inquiry</h3>
+    <form method="post" novalidate>{% csrf_token %}
+      {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+      <div class="actions"><button class="btn primary">Save changes</button><a class="btn" href="{% url 'dashboard:inquiries' %}">Back</a></div>
+    </form>
+    {% if role_level >= 2 %}<p><a class="btn danger sm" href="{% url 'dashboard:inquiry_delete' inquiry.pk %}">Delete inquiry</a></p>{% endif %}
+  </div>
+</div>
+{% endblock %}

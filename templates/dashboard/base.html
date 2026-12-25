@@ -1,0 +1,53 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Dashboard{% endblock %} | Jelaan IT</title>
+  <link rel="icon" href="{% static 'site/img/favicon.png' %}">
+  <link rel="stylesheet" href="{% static 'css/brand.css' %}">
+  <link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
+</head>
+<body>
+{% with n=request.resolver_match.url_name %}
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="logo"><img src="{% static 'site/img/logo.png' %}" alt="Jelaan IT"></div>
+    <h6>Main</h6>
+    <a href="{% url 'dashboard:overview' %}" class="{% if n == 'overview' %}active{% endif %}">📊 Overview</a>
+    {% if role_level >= 2 %}<a href="{% url 'dashboard:analytics' %}" class="{% if n == 'analytics' %}active{% endif %}">📈 Analytics</a>{% endif %}
+    <a href="{% url 'dashboard:inquiries' %}" class="{% if n == 'inquiries' or n == 'inquiry_detail' or n == 'inquiry_delete' %}active{% endif %}">📨 Inquiries{% if new_count %}<span class="pill">{{ new_count }}</span>{% endif %}</a>
+    {% if role_level >= 2 %}
+    <h6>Content</h6>
+    <a href="{% url 'dashboard:services' %}" class="{% if n == 'services' or n == 'service_create' or n == 'service_edit' or n == 'service_delete' %}active{% endif %}">🧩 Services</a>
+    <a href="{% url 'dashboard:company' %}" class="{% if n == 'company' %}active{% endif %}">🏢 Company info</a>
+    {% endif %}
+    {% if role_level >= 3 %}
+    <h6>Administration</h6>
+    <a href="{% url 'dashboard:users' %}" class="{% if n == 'users' or n == 'user_create' or n == 'user_edit' %}active{% endif %}">👥 Team &amp; roles</a>
+    <a href="{% url 'dashboard:audit' %}" class="{% if n == 'audit' %}active{% endif %}">🛡️ Audit log</a>
+    {% endif %}
+    <h6>Account</h6>
+    <a href="{% url 'dashboard:password' %}" class="{% if n == 'password' %}active{% endif %}">🔑 Change password</a>
+    <a href="{% url 'home' %}" target="_blank" rel="noopener">🌐 View website</a>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Menu">&#9776;</button>
+      <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+      <div class="user">
+        <div class="avatar">{{ request.user.username|slice:":1"|upper }}</div>
+        <div><strong>{{ request.user.get_username }}</strong><small>{{ role_name }}</small></div>
+        <form method="post" action="{% url 'dashboard:logout' %}">{% csrf_token %}<button class="btn sm">Logout</button></form>
+      </div>
+    </header>
+    <main class="content">
+      {% for message in messages %}<div class="flash {{ message.tags }}">{{ message }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endwith %}
+<script src="{% static 'dashboard/js/dashboard.js' %}"></script>
+</body>
+</html>

@@ -18,6 +18,12 @@ DEBUG = env.bool("DJANGO_DEBUG", default=False)
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 # Non-default admin URL reduces automated attacks against /admin/.
 ADMIN_URL = env("DJANGO_ADMIN_URL", default="admin/")
+# The built-in Django admin is disabled by default; the custom dashboard replaces it.
+ENABLE_DJANGO_ADMIN = env.bool("ENABLE_DJANGO_ADMIN", default=False)
+# URL prefix of the custom admin dashboard (must end with a slash).
+DASHBOARD_URL = env("DASHBOARD_URL", default="dashboard/")
+LOGIN_URL = "dashboard:login"
+LOGIN_REDIRECT_URL = "dashboard:overview"
 
 # --- Applications ------------------------------------------------------------
 INSTALLED_APPS = [
@@ -35,10 +41,14 @@ INSTALLED_APPS = [
     "apps.services",
     "apps.company",
     "apps.inquiries",
+    "apps.core",
+    "apps.analytics",
+    "apps.dashboard",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "apps.core.middleware.SecurityHeadersMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -56,13 +66,14 @@ WSGI_APPLICATION = "config.wsgi.application"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.dashboard.context_processors.dashboard_context",
             ],
         },
     },
@@ -121,6 +132,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "100/hour",
         "inquiry": env("INQUIRY_THROTTLE_RATE", default="5/hour"),
+        "track": env("TRACK_THROTTLE_RATE", default="400/hour"),
     },
     # Number of trusted reverse proxies; 0 means the socket address is used.
     "NUM_PROXIES": env.int("NUM_PROXIES", default=0),
@@ -135,6 +147,7 @@ USE_TZ = True
 # --- Static files ------------------------------------------------------------
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [BASE_DIR / "static"]
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Logging -----------------------------------------------------------------
